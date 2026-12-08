@@ -25,6 +25,7 @@
     umbrella: { name: 'Зонт', emoji: '☂️', alts: ['Дождевик'] },
     raincoat: { name: 'Дождевик', emoji: '🌧️', alts: ['Зонт'] },
     waterproofShoes: { name: 'Непромокаемая обувь', emoji: '🥾', alts: [] },
+    indoorShoes: { name: 'Сменная обувь', emoji: '🩴', emoji2: '👞', alts: [] },
     hat: { name: 'Шапка', emoji: '🧢', alts: [] },
     scarf: { name: 'Шарф', emoji: '🧣', alts: ['Снуд'] },
     gloves: { name: 'Перчатки', emoji: '🧤', alts: [] },
@@ -68,6 +69,7 @@
     umbrella: 'От дождя, не промокая сам',
     raincoat: 'Когда дождь сильный и с ветром',
     waterproofShoes: 'Ноги сухие в слякоть и снег',
+    indoorShoes: 'Переобуться в офисе, пока на улице грязь или мокро',
     hat: 'Больше всего тепла уходит через голову',
     scarf: 'Закрывает шею от ветра',
     gloves: 'Пальцы мёрзнут первыми',
@@ -147,8 +149,6 @@
     const ex = [];
     const wet = (w.precipProb != null && w.precipProb >= 40) || (w.precipNow != null && w.precipNow > 0);
     if (wet && (RAIN_CODES.has(w.code) || w.code == null)) ex.push('umbrella');
-    if (wet && SNOW_CODES.has(w.code)) ex.push('waterproofShoes');
-    if (SNOW_CODES.has(w.code) && w.temp < 0 && !ex.includes('waterproofShoes')) ex.push('waterproofShoes');
     if (w.temp < 0) {
       if (!ex.includes('hat')) ex.push('hat');
       ex.push('scarf', 'gloves');
@@ -158,6 +158,12 @@
     if (w.wind != null && w.wind >= 12 && !ex.includes('windbreaker')) ex.push('windbreaker');
     if (w.code != null && w.code <= 1 && w.temp >= 20) ex.push('sunglasses', 'spf');
     return ex;
+  }
+
+  function isMuddy(w) {
+    const wet = (w.precipProb != null && w.precipProb >= 40) || (w.precipNow != null && w.precipNow > 0);
+    const snow = SNOW_CODES.has(w.code);
+    return wet || snow;
   }
 
   function headlineFor(w) {
@@ -198,8 +204,10 @@
     return items.map(it => ({ ...it, missing: !it.check && !owned.has(it.name) }));
   }
 
-  function officeExtra() {
-    return ['badge', 'laptop'].map(byId).filter(Boolean);
+  function officeExtra(w) {
+    const ids = ['badge', 'laptop'];
+    if (w && isMuddy(w)) ids.unshift('indoorShoes');
+    return ids.map(byId).filter(Boolean);
   }
 
   function pickOutfit(w, opts) {
@@ -229,10 +237,10 @@
       const it = byId(s.id);
       if (it) groups.push({ title: s.title, items: [it] });
     }
-    const ex = extrasFor(base).map(byId).filter(Boolean);
+    const ex = extrasFor(base).filter(id => id !== L.head).map(byId).filter(Boolean);
     if (ex.length) groups.push({ title: 'Взять с собой', items: ex });
     if (scenario === 'office') {
-      const of = officeExtra().map(i => ({ ...i, check: true }));
+      const of = officeExtra(base).map(i => ({ ...i, check: true }));
       groups.push({ title: 'Для офиса', items: of });
     }
     if (scenario === 'trip') {
@@ -267,7 +275,7 @@
     return lines.join('\n');
   }
 
-  const api = { CATALOG, WHY, SCENARIOS, TRIP_IDS, pickOutfit, tripChecklist, shareText, layersFor, extrasFor, headlineFor, notesFor, byId };
+  const api = { CATALOG, WHY, SCENARIOS, TRIP_IDS, pickOutfit, tripChecklist, shareText, layersFor, extrasFor, headlineFor, notesFor, byId, isMuddy };
   global.WardrobeCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : globalThis);

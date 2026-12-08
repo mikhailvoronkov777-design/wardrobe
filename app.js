@@ -178,6 +178,10 @@
         el.appendChild(cb);
         el.appendChild(nm);
         if (it.why) {
+          const whyin = document.createElement('span');
+          whyin.className = 'whyin';
+          whyin.textContent = it.why;
+          el.appendChild(whyin);
           const wi = document.createElement('button');
           wi.type = 'button';
           wi.className = 'whya';
@@ -185,7 +189,10 @@
           wi.textContent = 'ⓘ';
           wi.addEventListener('click', (ev) => {
             ev.preventDefault();
-            showWhy(it);
+            ev.stopPropagation();
+            const was = el.classList.contains('open');
+            document.querySelectorAll('.item.open').forEach(x => x.classList.remove('open'));
+            if (!was) el.classList.add('open');
           });
           el.appendChild(wi);
         }
@@ -218,17 +225,6 @@
     }
     $('outfitCard').hidden = false;
     $('emptyCard').hidden = true;
-  }
-
-  function showWhy(it) {
-    const row = $('whyRow');
-    const box = $('whyBox');
-    box.innerHTML = '';
-    const b = document.createElement('b');
-    b.textContent = it.emoji + ' ' + it.name + ' — ';
-    box.appendChild(b);
-    box.appendChild(document.createTextNode(it.why));
-    row.hidden = false;
   }
 
   async function share() {
@@ -377,7 +373,6 @@
         renderOutfit();
       });
     });
-    $('whyX').addEventListener('click', () => { $('whyRow').hidden = true; });
     const addTrip = () => {
       const inp = $('tripInp');
       const v = inp.value.trim();

@@ -61,9 +61,13 @@
   .item:hover { background:rgba(199,125,255,.18); border-color:rgba(199,125,255,.6); box-shadow:0 0 14px rgba(199,125,255,.25); }
   .item.miss { border-color:rgba(252,211,77,.5); background:rgba(252,211,77,.08); }
   .item.miss:hover { background:rgba(252,211,77,.18); border-color:rgba(252,211,77,.8); box-shadow:0 0 14px rgba(252,211,77,.3); }
-  .item .nm { text-decoration:line-through; opacity:.5; }
-  .item.miss .nm { text-decoration:none; opacity:1; }
+  .item .nm { opacity:.95; }
+  .item.done .nm { text-decoration:line-through; opacity:.45; }
+  .item.miss .nm { opacity:1; }
   .item input { accent-color:#E4128A; width:15px; height:15px; }
+  .item .whyin { display:none; flex-basis:100%; font-size:12px; color:var(--tx2); line-height:1.45; text-align:left; cursor:default; }
+  .item.open { flex-wrap:wrap; border-color:rgba(199,125,255,.6); background:rgba(199,125,255,.1); }
+  .item.open .whyin { display:block; }
   .notes { margin:10px 0 0; padding:0; list-style:none; font-size:13px; color:var(--tx2); }
   .notes li { padding:3px 0; }
   .scen { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
@@ -148,10 +152,6 @@
   <div class="card" id="outfitCard" hidden>
     <div class="hl" id="hl"></div>
     <div id="groups"></div>
-    <div class="whyrow" id="whyRow" hidden>
-      <div class="why" id="whyBox"></div>
-      <button class="whyx" id="whyX" title="Скрыть">✕</button>
-    </div>
     <div class="addrow" id="tripAdd" hidden>
       <input id="tripInp" type="text" placeholder="Свой пункт: плед, книга…">
       <button class="btn sec" id="tripAddBtn">+</button>

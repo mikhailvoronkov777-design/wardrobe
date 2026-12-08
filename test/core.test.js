@@ -46,8 +46,18 @@ ok(!it.includes('hat'), 'mild rain: no hat');
 
 // extras: snow cold
 it = itemsOf(core.pickOutfit(W({ temp: -4, code: 73, precipProb: 80 })));
-ok(it.includes('waterproofShoes'), 'snow: waterproof shoes');
+ok(it.includes('boots'), 'snow: boots on feet');
+ok(!it.includes('waterproofShoes'), 'snow: no spare waterproof shoes in walk');
 ok(it.includes('gloves') && it.includes('scarf'), 'freeze: gloves+scarf');
+
+// office: spare indoor shoes only when wet/snowy
+it = itemsOf(core.pickOutfit(W({ temp: 15, code: 3 }), { scenario: 'office' }));
+ok(!it.includes('indoorShoes'), 'office dry: no indoor shoes');
+it = itemsOf(core.pickOutfit(W({ temp: 15, code: 61, precipProb: 70 }), { scenario: 'office' }));
+ok(it.includes('indoorShoes'), 'office rain: indoor shoes');
+it = itemsOf(core.pickOutfit(W({ temp: -4, code: 73, precipProb: 80 }), { scenario: 'office' }));
+ok(it.includes('indoorShoes'), 'office snow: indoor shoes');
+ok(!itemsOf(core.pickOutfit(W({ temp: 15, code: 61, precipProb: 70 }))).includes('indoorShoes'), 'walk rain: no indoor shoes');
 
 // wind adds windbreaker
 it = itemsOf(core.pickOutfit(W({ wind: 14 })));
@@ -114,6 +124,11 @@ it = itemsOf(core.pickOutfit(W({ temp: 15 })));
 ok(!it.includes('laptop') && !it.includes('docs'), 'walk default: no office/trip extras');
 ok(core.pickOutfit(W({ temp: 15 })).scenario === 'walk', 'scenario defaults to walk');
 ok(core.pickOutfit(W({ temp: 15 }), { scenario: 'wat' }).scenario === 'walk', 'unknown scenario falls back to walk');
+
+// no duplicate items between slots and extras
+const frost = core.pickOutfit(W({ temp: -5, code: 73, precipProb: 70 }));
+const frostIds = itemsOf(frost);
+ok(new Set(frostIds).size === frostIds.length, 'frost outfit has no duplicate items');
 
 // trip checklist export matches catalog
 const trip = core.tripChecklist();
