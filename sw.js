@@ -1,4 +1,4 @@
-const CACHE = 'wardrobe-v1';
+const CACHE = 'wardrobe-v2';
 const ASSETS = [
   './', './index.html', './wardrobe-core.js', './app.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png'

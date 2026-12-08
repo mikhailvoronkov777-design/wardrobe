@@ -7,9 +7,11 @@
     weather: null,
     place: null,
     evening: false,
+    scenario: 'walk',
     outfit: null,
     done: new Set(),
     owned: [],
+    tripExtra: [],
     updatedAt: 0
   };
 
@@ -20,12 +22,14 @@
       const s = JSON.parse(raw);
       if (Array.isArray(s.owned)) state.owned = s.owned;
       if (s.place && s.place.lat != null) state.place = s.place;
+      if (WardrobeCore.SCENARIOS[s.scenario]) state.scenario = s.scenario;
+      if (Array.isArray(s.tripExtra)) state.tripExtra = s.tripExtra.filter(x => typeof x === 'string');
     } catch (e) { /* ignore */ }
   }
 
   function saveState() {
     try {
-      localStorage.setItem(LS_W, JSON.stringify({ owned: state.owned, place: state.place }));
+      localStorage.setItem(LS_W, JSON.stringify({ owned: state.owned, place: state.place, scenario: state.scenario, tripExtra: state.tripExtra }));
     } catch (e) { /* ignore */ }
   }
 
@@ -146,8 +150,9 @@
       return;
     }
     const owned = new Set(state.owned);
-    state.outfit = WardrobeCore.pickOutfit(w, { evening: state.evening, owned });
+    state.outfit = WardrobeCore.pickOutfit(w, { evening: state.evening, owned, scenario: state.scenario, tripExtra: state.tripExtra });
     $('hl').textContent = state.outfit.headline + (state.place ? ' — ' + state.place.name : '');
+    $('tripAdd').hidden = state.scenario !== 'trip';
     const gs = $('groups');
     gs.innerHTML = '';
     for (const g of state.outfit.groups) {
@@ -172,6 +177,18 @@
         nm.textContent = it.emoji + ' ' + it.name;
         el.appendChild(cb);
         el.appendChild(nm);
+        if (it.why) {
+          const wi = document.createElement('button');
+          wi.type = 'button';
+          wi.className = 'whya';
+          wi.title = 'Зачем это';
+          wi.textContent = 'ⓘ';
+          wi.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            showWhy(it);
+          });
+          el.appendChild(wi);
+        }
         if (it.missing) {
           const tag = document.createElement('span');
           tag.className = 'mtag';
@@ -201,6 +218,17 @@
     }
     $('outfitCard').hidden = false;
     $('emptyCard').hidden = true;
+  }
+
+  function showWhy(it) {
+    const row = $('whyRow');
+    const box = $('whyBox');
+    box.innerHTML = '';
+    const b = document.createElement('b');
+    b.textContent = it.emoji + ' ' + it.name + ' — ';
+    box.appendChild(b);
+    box.appendChild(document.createTextNode(it.why));
+    row.hidden = false;
   }
 
   async function share() {
@@ -339,6 +367,29 @@
       $('tEve').classList.add('on');
       $('tNow').classList.remove('on');
       renderOutfit();
+    });
+    document.querySelectorAll('#scen button').forEach(b => {
+      b.classList.toggle('on', b.dataset.sc === state.scenario);
+      b.addEventListener('click', () => {
+        state.scenario = b.dataset.sc;
+        document.querySelectorAll('#scen button').forEach(x => x.classList.toggle('on', x === b));
+        saveState();
+        renderOutfit();
+      });
+    });
+    $('whyX').addEventListener('click', () => { $('whyRow').hidden = true; });
+    const addTrip = () => {
+      const inp = $('tripInp');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!state.tripExtra.includes(v)) state.tripExtra.push(v);
+      inp.value = '';
+      saveState();
+      renderOutfit();
+    };
+    $('tripAddBtn').addEventListener('click', addTrip);
+    $('tripInp').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); addTrip(); }
     });
     $('shareBtn').addEventListener('click', share);
     $('ownBtn').addEventListener('click', openOwn);

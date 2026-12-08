@@ -30,12 +30,95 @@
     gloves: { name: 'Перчатки', emoji: '🧤', alts: [] },
     sunglasses: { name: 'Солнцезащитные очки', emoji: '🕶️', alts: [] },
     spf: { name: 'Крем SPF', emoji: '🧴', alts: [] },
-    cap: { name: 'Кепка', emoji: '🧢', alts: ['Панама'] }
+    cap: { name: 'Кепка', emoji: '🧢', alts: ['Панама'] },
+    socksSpare: { name: 'Запасные носки', emoji: '🧦', alts: [] },
+    thermos: { name: 'Термос', emoji: '🫖', alts: [] },
+    water: { name: 'Бутылка воды', emoji: '💧', alts: [] },
+    tshirtSpare: { name: 'Запасная футболка', emoji: '🎽', alts: [] },
+    powerbank: { name: 'Пауэрбанк', emoji: '🔋', alts: [] },
+    charger: { name: 'Зарядка', emoji: '🔌', alts: [] },
+    docs: { name: 'Документы', emoji: '🪪', alts: [] },
+    hygiene: { name: 'Гигиена-набор', emoji: '🧼', alts: [] },
+    snacks: { name: 'Перекус', emoji: '🍫', alts: [] },
+    laptop: { name: 'Ноутбук', emoji: '💻', alts: [] },
+    badge: { name: 'Пропуск/ключи', emoji: '🔑', alts: [] }
   };
+
+  const WHY = {
+    tshirt: 'Базовый слой: отводит пот от кожи',
+    longsleeve: 'Закрывает руки от ветра и солнца',
+    shirt: 'Опрятный вид и защита от ветра',
+    lightSweater: 'Лёгкое тепло на прохладное утро',
+    sweater: 'Держит тепло, когда сверху нет куртки',
+    warmSweater: 'Основное тепло в холодные дни',
+    fleece: 'Греет даже влажной и почти ничего не весит',
+    thermal: 'Держит тепло кожи при сильном морозе',
+    shorts: 'Максимум воздуха в жару',
+    lightPants: 'Закрывают ноги, но дышат',
+    jeans: 'Плотные — ветер не продувает',
+    pants: 'Спокойный вариант к рубашке',
+    warmJeans: 'Толще ткань — меньше холода',
+    sneakers: 'Универсально и удобно на весь день',
+    sneakersWarm: 'Утеплённые — ноги не мёрзнут',
+    boots: 'Не скользят и держат тепло',
+    sandals: 'Ноги дышат в жару',
+    lightJacket: 'Снимает ветер и лёгкий дождь',
+    winterJacket: 'Главное тепло на морозе',
+    windbreaker: 'Блокирует ветер и почти не весит',
+    umbrella: 'От дождя, не промокая сам',
+    raincoat: 'Когда дождь сильный и с ветром',
+    waterproofShoes: 'Ноги сухие в слякоть и снег',
+    hat: 'Больше всего тепла уходит через голову',
+    scarf: 'Закрывает шею от ветра',
+    gloves: 'Пальцы мёрзнут первыми',
+    sunglasses: 'Яркое солнце слепит и утомляет',
+    spf: 'Обжигает даже в облачность',
+    cap: 'Тень на лицо в жару',
+    socksSpare: 'Свежая пара после дороги',
+    thermos: 'Горячий чай в пути',
+    water: 'Питьё всегда под рукой',
+    tshirtSpare: 'Переодеться после дороги',
+    powerbank: 'Телефон не разрядится в пути',
+    charger: 'Зарядка на ночь',
+    docs: 'Без них не уедешь',
+    hygiene: 'Освежиться в дороге',
+    snacks: 'Перекус, если негде купить',
+    laptop: 'Работа или кино в поездке',
+    badge: 'Пропуск и ключи не забыть'
+  };
+
+  const SCENARIOS = {
+    walk: { name: 'Прогулка', emoji: '🚶' },
+    office: { name: 'Офис', emoji: '💼' },
+    trip: { name: 'Поездка', emoji: '🧳' }
+  };
+
+  const TRIP_IDS = ['docs', 'water', 'snacks', 'socksSpare', 'tshirtSpare', 'hygiene', 'powerbank', 'charger', 'thermos', 'laptop', 'badge'];
+
+  function tripChecklist(extra) {
+    const ids = TRIP_IDS.slice();
+    if (Array.isArray(extra)) {
+      for (const e of extra) {
+        if (typeof e !== 'string') continue;
+        const v = e.trim();
+        if (v && !ids.some(id => (CATALOG[id] && CATALOG[id].name.toLowerCase() === v.toLowerCase()) || (typeof id === 'string' && id.toLowerCase() === v.toLowerCase()))) ids.push(v);
+      }
+    }
+    return ids.map(id => {
+      let c = CATALOG[id] ? byId(id) : null;
+      if (!c && typeof id === 'string') {
+        const low = id.toLowerCase();
+        const found = Object.keys(CATALOG).find(k => CATALOG[k].name.toLowerCase() === low);
+        if (found) c = byId(found);
+      }
+      if (c) return { ...c, check: true };
+      return { id: null, name: id, emoji: '➕', alts: [], why: 'Твой пункт чек-листа', check: true, custom: true };
+    });
+  }
 
   function byId(id) {
     const it = CATALOG[id];
-    return it ? { id, name: it.name, emoji: it.emoji, alts: it.alts.slice() } : null;
+    return it ? { id, name: it.name, emoji: it.emoji, alts: it.alts.slice(), why: WHY[id] || '' } : null;
   }
 
   function layersFor(temp) {
@@ -112,12 +195,17 @@
 
   function markMissing(items, owned) {
     if (!owned) return items;
-    return items.map(it => ({ ...it, missing: owned && !owned.has(it.name) }));
+    return items.map(it => ({ ...it, missing: !it.check && !owned.has(it.name) }));
+  }
+
+  function officeExtra() {
+    return ['badge', 'laptop'].map(byId).filter(Boolean);
   }
 
   function pickOutfit(w, opts) {
     const o = opts || {};
     const owned = o.owned && o.owned.size ? o.owned : null;
+    const scenario = SCENARIOS[o.scenario] ? o.scenario : 'walk';
     const L = layersFor(o.evening ? Math.min(w.temp, w.eveningTemp != null ? w.eveningTemp : w.temp) : w.temp);
     const base = {
       temp: o.evening && w.eveningTemp != null ? w.eveningTemp : w.temp,
@@ -143,6 +231,13 @@
     }
     const ex = extrasFor(base).map(byId).filter(Boolean);
     if (ex.length) groups.push({ title: 'Взять с собой', items: ex });
+    if (scenario === 'office') {
+      const of = officeExtra().map(i => ({ ...i, check: true }));
+      groups.push({ title: 'Для офиса', items: of });
+    }
+    if (scenario === 'trip') {
+      groups.push({ title: 'Чек-лист поездки', items: tripChecklist(o.tripExtra) });
+    }
 
     const flat = [];
     for (const g of groups) for (const it of g.items) flat.push(it);
@@ -154,6 +249,7 @@
     }
     return {
       headline: headlineFor(base),
+      scenario,
       groups,
       notes: notesFor(base),
       missing: checked.filter(i => i.missing).map(i => i.name)
@@ -171,7 +267,7 @@
     return lines.join('\n');
   }
 
-  const api = { CATALOG, pickOutfit, shareText, layersFor, extrasFor, headlineFor, notesFor };
+  const api = { CATALOG, WHY, SCENARIOS, TRIP_IDS, pickOutfit, tripChecklist, shareText, layersFor, extrasFor, headlineFor, notesFor, byId };
   global.WardrobeCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : globalThis);
