@@ -1,0 +1,13 @@
+{
+  "name": "Гардероб — ЦЕЛЬ",
+  "short_name": "Гардероб",
+  "description": "Умный гардероб ЦЕЛЬ: образ на выход по прогнозу погоды. Данные остаются только у тебя.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B0A14",
+  "theme_color": "#0B0A14",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Гардероб — ЦЕЛЬ</title>
+<meta name="description" content="Умный гардероб ЦЕЛЬ: образ на выход по прогнозу погоды. Данные остаются только у тебя.">
+<meta name="theme-color" content="#0B0A14">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --bg: #0B0A14; --bg2: #12101F; --card: rgba(255,255,255,.04);
+    --line: rgba(255,255,255,.09); --tx: #F2EFFF; --tx2: rgba(242,239,255,.65);
+    --acc: #E4128A; --acc2: #7C1FD6; --good: #5EEAD4; --warn: #FCD34D;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--tx); font-family:system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  body { min-height:100vh; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 16px calc(28px + env(safe-area-inset-bottom)); }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .logo { width:40px; height:40px; flex:0 0 auto; }
+  h1 { font-size:20px; margin:0; letter-spacing:.4px; }
+  .sub { font-size:12px; color:var(--tx2); margin-top:2px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; }
+  .wrow { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .wtemp { font-size:44px; font-weight:700; line-height:1; }
+  .wtemp small { font-size:18px; font-weight:600; color:var(--tx2); }
+  .wemoji { font-size:40px; line-height:1; }
+  .wmeta { font-size:12px; color:var(--tx2); margin-top:6px; display:flex; gap:10px; flex-wrap:wrap; }
+  .updrow { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .upd { background:rgba(94,234,212,.1); border:1px solid rgba(94,234,212,.35); color:var(--good); border-radius:999px; padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; transition:background .18s, box-shadow .18s; }
+  .upd:hover { background:rgba(94,234,212,.2); box-shadow:0 0 12px rgba(94,234,212,.25); }
+  .live { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; letter-spacing:1px; color:var(--good); }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--good); animation:blink 1.6s infinite; }
+  @keyframes blink { 0%,100% { opacity:1 } 50% { opacity:.25 } }
+  .hint2 { font-size:11px; color:var(--tx2); opacity:.8; }
+  .place { display:flex; gap:8px; margin-top:12px; position:relative; }
+  .place input { flex:1; min-width:0; background:rgba(255,255,255,.06); border:1px solid var(--line); color:var(--tx); border-radius:12px; padding:10px 12px; font-size:14px; outline:none; }
+  .place input:focus { border-color:rgba(228,18,138,.55); }
+  .ac { position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:20; background:#12101F; border:1px solid rgba(199,125,255,.35); border-radius:14px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.5); }
+  .ac-i { display:block; width:100%; text-align:left; background:transparent; border:0; color:var(--tx2); padding:10px 14px; font-size:14px; cursor:pointer; border-bottom:1px solid var(--line); }
+  .ac-i:last-child { border-bottom:0; }
+  .ac-i:hover, .ac-i.sel { background:rgba(199,125,255,.14); }
+  .ac-n { color:var(--tx); font-weight:600; }
+  .ac-s { color:var(--tx2); font-size:12px; margin-left:8px; }
+  .btn { background:linear-gradient(135deg, var(--acc2), var(--acc)); color:#fff; border:0; border-radius:12px; padding:10px 14px; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .btn.sec { background:rgba(255,255,255,.07); color:var(--tx); border:1px solid var(--line); }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .toggle { display:flex; gap:0; background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:999px; padding:3px; margin-bottom:14px; }
+  .toggle button { flex:1; border:0; background:transparent; color:var(--tx2); font-size:13px; font-weight:600; padding:8px 0; border-radius:999px; cursor:pointer; }
+  .toggle button.on { background:linear-gradient(135deg, rgba(124,31,214,.7), rgba(228,18,138,.7)); color:#fff; }
+  .gtitle { font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--tx2); margin:14px 0 8px; }
+  .gtitle:first-child { margin-top:2px; }
+  .items { display:flex; flex-wrap:wrap; gap:8px; }
+  .item { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:14px; user-select:none; cursor:pointer; transition:background .18s, border-color .18s, box-shadow .18s; }
+  .item:hover { background:rgba(199,125,255,.18); border-color:rgba(199,125,255,.6); box-shadow:0 0 14px rgba(199,125,255,.25); }
+  .item.miss { border-color:rgba(252,211,77,.5); background:rgba(252,211,77,.08); }
+  .item.miss:hover { background:rgba(252,211,77,.18); border-color:rgba(252,211,77,.8); box-shadow:0 0 14px rgba(252,211,77,.3); }
+  .item .nm { text-decoration:line-through; opacity:.5; }
+  .item.miss .nm { text-decoration:none; opacity:1; }
+  .item input { accent-color:#E4128A; width:15px; height:15px; }
+  .notes { margin:10px 0 0; padding:0; list-style:none; font-size:13px; color:var(--tx2); }
+  .notes li { padding:3px 0; }
+  .hl { font-size:15px; font-weight:700; background:linear-gradient(135deg, #C77DFF, #FF2D78); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .actions { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .actions .btn { flex:1; }
+  .hint { font-size:11px; color:var(--tx2); margin-top:10px; }
+  dialog { background:#12101F; color:var(--tx); border:1px solid var(--line); border-radius:18px; padding:20px; max-width:340px; width:calc(100% - 40px); }
+  dialog::backdrop { background:rgba(4,4,12,.7); }
+  dialog h3 { margin:0 0 10px; font-size:16px; }
+  dialog textarea { width:100%; min-height:90px; background:rgba(255,255,255,.06); border:1px solid var(--line); color:var(--tx); border-radius:12px; padding:10px; font-size:14px; font-family:inherit; resize:vertical; }
+  dialog .row { display:flex; gap:8px; margin-top:12px; justify-content:flex-end; }
+  footer { margin-top:20px; text-align:center; font-size:11px; color:var(--tx2); opacity:.7; }
+  .err { background:rgba(228,18,138,.12); border:1px solid rgba(228,18,138,.4); color:#FFD7EC; border-radius:12px; padding:10px 12px; font-size:13px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="rgba(228,18,138,.12)"/>
+      <circle cx="50" cy="50" r="30" fill="none" stroke="url(#lg)" stroke-width="10"/>
+      <circle cx="50" cy="50" r="8" fill="#E4128A"/>
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C1FD6"/><stop offset="1" stop-color="#E4128A"/></linearGradient></defs>
+    </svg>
+    <div>
+      <h1>Гардероб</h1>
+      <div class="sub">ЦЕЛЬ · образ по погоде · данные только у тебя</div>
+    </div>
+  </header>
+
+  <div id="err" class="err" hidden></div>
+
+  <div class="card" id="wcard">
+    <div class="wrow">
+      <div class="wtemp" id="wtemp">—°</div>
+      <div class="wemoji" id="wemoji">🌐</div>
+    </div>
+    <div class="wmeta" id="wmeta">Загружаю погоду…</div>
+    <div class="updrow">
+      <button class="upd" id="upd" hidden>↻ Обновлено</button>
+      <span class="live"><span class="dot"></span>LIVE</span>
+      <span class="hint2">в реальном времени</span>
+    </div>
+    <div class="place">
+      <input id="city" type="text" placeholder="Город: Москва, СПб…" autocomplete="off">
+      <button class="btn sec" id="goGeo" title="Моё местоположение">GPS</button>
+      <div id="ac" class="ac" hidden></div>
+    </div>
+    <div class="hint">Погода: Open-Meteo · без аккаунтов и серверов</div>
+  </div>
+
+  <div class="toggle" id="tgl">
+    <button id="tNow" class="on">Сейчас</button>
+    <button id="tEve">Вечер</button>
+  </div>
+
+  <div class="card" id="outfitCard" hidden>
+    <div class="hl" id="hl"></div>
+    <div id="groups"></div>
+    <ul class="notes" id="notes"></ul>
+    <div class="actions">
+      <button class="btn" id="shareBtn">Поделиться</button>
+      <button class="btn sec" id="ownBtn">Мой гардероб</button>
+    </div>
+    <div class="hint">Готово — отметь взятым; жёлтая рамка = нет в гардеробе</div>
+  </div>
+
+  <div class="card" id="emptyCard">
+    Загружаю образ…
+  </div>
+
+  <footer>ЦЕЛЬ © 2026 · данные остаются только у тебя</footer>
+</div>
+
+<dialog id="ownDlg">
+  <h3>Мой гардероб</h3>
+  <div class="hint" style="margin:0 0 10px">Перечисли свои вещи через запятую — подбор пометит, чего не хватает.</div>
+  <textarea id="ownTa" placeholder="Футболка, Джинсы, Кроссовки…"></textarea>
+  <div class="row">
+    <button class="btn sec" id="ownCancel">Отмена</button>
+    <button class="btn" id="ownSave">Сохранить</button>
+  </div>
+</dialog>
+
+<script src="wardrobe-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
