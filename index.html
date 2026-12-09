@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Гардероб — ЦЕЛЬ</title>
 <meta name="description" content="Умный гардероб ЦЕЛЬ: образ на выход по прогнозу погоды. Данные остаются только у тебя.">
 <meta name="theme-color" content="#0B0A14">
@@ -16,6 +16,7 @@
     --acc: #E4128A; --acc2: #7C1FD6; --good: #5EEAD4; --warn: #FCD34D;
   }
   * { box-sizing: border-box; }
+  html { touch-action:manipulation; }
   html, body { margin:0; background:var(--bg); color:var(--tx); font-family:system-ui, -apple-system, 'Segoe UI', sans-serif; }
   body { min-height:100vh; }
   .wrap { max-width:640px; margin:0 auto; padding:20px 16px calc(28px + env(safe-area-inset-bottom)); }
